@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOHE Sales Suite</title>
+    
+    <!-- 1. ESTILOS (Tailwind CSS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. REACT Y LIBRERÍAS (Cargadas directamente de internet) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 3. ÍCONOS (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Estilos Personalizados para Animaciones -->
+    <style>
+        @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+        @keyframes bounce-in { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-bounce-in { animation: bounce-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200">
+
+    <!-- AQUÍ SE MONTARÁ LA APP -->
+    <div id="root"></div>
+
+    <!-- 4. TU CÓDIGO DE APLICACIÓN (LÓGICA) -->
+    <script type="text/babel">
+        
+        // Configuración de Íconos e Imports
+        const { useState, useEffect } = React;
+        
+        // Mapeo de Iconos desde la librería global Lucide
+        // Nota: Lucide en navegador usa nombres como 'Home', 'User' etc.
+        const { 
+            ChevronRight, ChevronLeft, BarChart3, ShieldCheck, Zap, Users, ArrowRight, 
+            CheckCircle, Smartphone, Mail, Globe, Package, DollarSign, LayoutDashboard, 
+            Check, X, Bell, Search, Menu, MessageSquare, FileText, PieChart, Home, Play, Briefcase 
+        } = lucide.icons;
+
+        // Componente para renderizar iconos de Lucide en React sin compilación compleja
+        const Icon = ({ icon, size = 24, className = "" }) => {
+            const IconComponent = lucide.icons[icon];
+            if (!IconComponent) return null;
+            // React.createElement es la forma "cruda" de crear componentes sin JSX compilado avanzado
+            // Pero aquí Babel nos permite usar JSX, así que lo simplificamos:
+            // El truco es que lucide.icons devuelve la definición SVG, no un componente React directo en esta versión UMD.
+            // Para simplificar al máximo en este entorno HTML único, usaremos lucide.createIcons al final o iconos SVG directos si fallan.
+            // MEJOR ESTRATEGIA: Usar una librería wrapper o simplemente ICONS como componentes si Babel lo permite.
+            // En este entorno CDN específico, lucide.icons devuelve clases. Vamos a usar un truco.
+            
+            return <i data-lucide={icon.toLowerCase()} className={className} style={{ width: size, height: size, display: 'inline-block' }}></i>;
+        };
+
+        // FIX: Lucide en CDN no renderiza automáticamente en React. 
+        // Vamos a usar una versión simplificada donde pasamos el componente si existe, 
+        // o usamos una imagen de reemplazo si es muy complejo. 
+        // PERO MEJOR AUN: Usaremos LucideReact desde CDN si estuviera disponible, pero no lo es facilmente.
+        // SOLUCIÓN: Usaremos "lucide.createIcons()" en un useEffect global.
+
+        const LucideIcon = ({ name, size = 24, className }) => {
+             useEffect(() => {
+                lucide.createIcons();
+             });
+             return <i data-lucide={name} width={size} height={size} className={className}></i>;
+        }
+
+        // ==========================================
+        // 1. PITCH DECK (PRESENTACIÓN)
+        // ==========================================
+
+        const SalesDeck = ({ onExit }) => {
+            const [currentSlide, setCurrentSlide] = useState(0);
+
+            const slides = [
+                {
+                    id: 1, bg: "bg-slate-900",
+                    content: (
+                        <div className="flex flex-col items-center justify-center h-full text-center text-white px-4 animate-fade-in">
+                            <div className="mb-6">
+                                <div className="w-24 h-24 bg-gradient-to-tr from-blue-600 to-green-400 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/50">
+                                    <span className="text-4xl font-extrabold">TH</span>
+                                </div>
+                            </div>
+                            <h1 className="text-5xl md:text-7xl font-extrabold mb-4 tracking-tight">TOHE</h1>
+                            <p className="text-2xl md:text-3xl font-light text-green-400 mb-8">Ingeniería de Procesos + Software Ágil</p>
+                            <div className="h-1 w-32 bg-blue-500 mb-8"></div>
+                            <p className="text-xl text-slate-400 max-w-2xl">Transformamos el caos administrativo de tu empresa en un sistema eficiente.</p>
+                        </div>
+                    )
+                },
+                {
+                    id: 2, bg: "bg-white",
+                    content: (
+                        <div className="flex flex-col items-center justify-center h-full px-8 text-slate-800 animate-fade-in">
+                            <h2 className="text-4xl font-bold text-red-600 mb-12">¿Cuánto dinero pierde tu empresa hoy?</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl">
+                                <div className="bg-red-50 p-8 rounded-2xl border border-red-100 text-center hover:scale-105 transition duration-300">
+                                    <h3 className="text-red-700 font-bold text-2xl mb-2">40%</h3>
+                                    <h3 className="text-xl font-bold mb-2">Tiempo Perdido</h3>
+                                    <p className="text-slate-600">Tareas manuales y burocracia.</p>
+                                </div>
+                                <div className="bg-orange-50 p-8 rounded-2xl border border-orange-100 text-center hover:scale-105 transition duration-300">
+                                    <h3 className="text-orange-700 font-bold text-2xl mb-2">ISO</h3>
+                                    <h3 className="text-xl font-bold mb-2">Sin Certificación</h3>
+                                    <p className="text-slate-600">Procesos desordenados.</p>
+                                </div>
+                                <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200 text-center hover:scale-105 transition duration-300">
+                                    <h3 className="text-slate-700 font-bold text-2xl mb-2">$$$</h3>
+                                    <h3 className="text-xl font-bold mb-2">Costos Ocultos</h3>
+                                    <p className="text-slate-600">Licencias de software caras.</p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    id: 3, bg: "bg-blue-900",
+                    content: (
+                        <div className="flex flex-col md:flex-row items-center justify-between h-full px-8 md:px-16 text-white w-full animate-fade-in">
+                            <div className="md:w-1/2 space-y-6">
+                                <h2 className="text-4xl font-bold text-green-400">Tu propio ERP sin gastar una fortuna.</h2>
+                                <p className="text-xl text-blue-100 leading-relaxed">
+                                    Usamos las herramientas que ya pagas: Google Workspace + Nuestra Ingeniería.
+                                </p>
+                                <ul className="space-y-4 mt-8 text-lg">
+                                    <li className="flex items-center"><LucideIcon name="check-circle" className="text-green-400 mr-3"/> Sin licencias extra.</li>
+                                    <li className="flex items-center"><LucideIcon name="check-circle" className="text-green-400 mr-3"/> 100% Personalizado.</li>
+                                    <li className="flex items-center"><LucideIcon name="check-circle" className="text-green-400 mr-3"/> Potenciado con IA.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    id: 6, bg: "bg-slate-900",
+                    content: (
+                        <div className="flex flex-col items-center justify-center h-full px-8 text-white w-full animate-fade-in">
+                            <h2 className="text-3xl md:text-4xl font-bold mb-12">Inversión Inteligente</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl">
+                                <div className="bg-slate-800 p-8 rounded-2xl border border-slate-700 flex flex-col items-center">
+                                    <h3 className="text-xl font-bold text-slate-400 mb-4">Starter</h3>
+                                    <div className="text-5xl font-extrabold mb-2">$50<span className="text-xl text-slate-400 font-normal">/mes</span></div>
+                                    <p className="text-center text-slate-400 text-sm mb-8">1 Módulo + Soporte</p>
+                                    <button className="w-full py-3 rounded-lg border border-slate-600 hover:bg-slate-700 font-bold transition">Elegir</button>
+                                </div>
+                                <div className="bg-blue-900 p-8 rounded-2xl border-2 border-blue-500 flex flex-col items-center transform md:-translate-y-4 shadow-2xl">
+                                    <div className="bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">POPULAR</div>
+                                    <h3 className="text-xl font-bold text-blue-200 mb-4">Pro + IA</h3>
+                                    <div className="text-5xl font-extrabold mb-2">$100<span className="text-xl text-blue-200 font-normal">/mes</span></div>
+                                    <p className="text-center text-blue-200 text-sm mb-8">Suite Completa + IA</p>
+                                    <button className="w-full py-3 rounded-lg bg-blue-500 hover:bg-blue-600 font-bold transition">Elegir</button>
+                                </div>
+                                <div className="bg-slate-800 p-8 rounded-2xl border border-slate-700 flex flex-col items-center">
+                                    <h3 className="text-xl font-bold text-slate-400 mb-4">Enterprise</h3>
+                                    <div className="text-3xl font-extrabold mb-2 text-center">Código</div>
+                                    <p className="text-center text-slate-400 text-sm mb-8">Propiedad Total</p>
+                                    <button className="w-full py-3 rounded-lg border border-slate-600 hover:bg-slate-700 font-bold transition">Cotizar</button>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                {
+                    id: 7, bg: "bg-gradient-to-br from-slate-900 to-blue-900",
+                    content: (
+                        <div className="flex flex-col items-center justify-center h-full px-4 text-white text-center animate-fade-in">
+                            <h2 className="text-4xl md:text-6xl font-extrabold mb-6">Empecemos Hoy</h2>
+                            <div className="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 w-full max-w-lg space-y-6">
+                                <div className="flex items-center space-x-4">
+                                    <div className="bg-green-500 p-3 rounded-full"><LucideIcon name="smartphone" className="text-white"/></div>
+                                    <div className="text-left"><p className="text-sm text-slate-300">WhatsApp</p><p className="text-xl font-bold">+51 987 654 321</p></div>
+                                </div>
+                                <div className="flex items-center space-x-4">
+                                    <div className="bg-blue-500 p-3 rounded-full"><LucideIcon name="mail" className="text-white"/></div>
+                                    <div className="text-left"><p className="text-sm text-slate-300">Email</p><p className="text-xl font-bold">proyectos@tohe.com</p></div>
+                                </div>
+                            </div>
+                            <p className="mt-12 text-slate-500 text-sm">Toledo & Hernández © 2025</p>
+                        </div>
+                    )
+                }
+            ];
+
+            const nextSlide = () => setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+            const prevSlide = () => setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+
+            return (
+                <div className="h-screen w-full font-sans overflow-hidden relative">
+                    <div className={`h-full w-full transition-all duration-500 ${slides[currentSlide].bg}`}>{slides[currentSlide].content}</div>
+                    <button onClick={onExit} className="absolute top-4 left-4 z-50 bg-black/30 text-white p-2 rounded-full hover:bg-black/50 transition" title="Salir">
+                        <LucideIcon name="home" />
+                    </button>
+                    <div className="absolute bottom-8 left-0 w-full flex justify-between px-8 md:px-16 items-center pointer-events-none">
+                        <div className="flex space-x-4 pointer-events-auto">
+                            <button onClick={prevSlide} className="p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-slate-800"><LucideIcon name="chevron-left" /></button>
+                            <button onClick={nextSlide} className="p-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 flex items-center shadow-lg pointer-events-auto">
+                                Siguiente <LucideIcon name="arrow-right" className="ml-2" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==========================================
+        // 2. DEMO SOFTWARE (TOHE OS)
+        // ==========================================
+
+        const DemoApp = ({ onExit }) => {
+            const [activeModule, setActiveModule] = useState('dashboard');
+            const [showNotif, setShowNotif] = useState(false);
+
+            const triggerNotif = () => {
+                setShowNotif(true);
+                setTimeout(() => setShowNotif(false), 3000);
+            }
+
+            const Dashboard = () => (
+                <div className="space-y-6 animate-fade-in">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <p className="text-sm font-medium text-slate-500">Solicitudes RRHH</p>
+                            <h3 className="text-3xl font-bold text-slate-800">12</h3>
+                        </div>
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <p className="text-sm font-medium text-slate-500">Alertas Stock</p>
+                            <h3 className="text-3xl font-bold text-slate-800">3</h3>
+                        </div>
+                         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <p className="text-sm font-medium text-slate-500">Gasto Mes</p>
+                            <h3 className="text-3xl font-bold text-slate-800">$2,450</h3>
+                        </div>
+                    </div>
+                    <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 flex items-start space-x-4">
+                        <div className="text-blue-600"><LucideIcon name="message-square" /></div>
+                        <div>
+                            <h4 className="font-bold text-blue-900 text-sm">IA Insight</h4>
+                            <p className="text-blue-800 text-sm">Se detectó un aumento inusual en gastos de transporte esta semana.</p>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="flex h-screen bg-slate-50 font-sans text-slate-800">
+                    <aside className="w-64 bg-slate-900 text-white hidden md:flex flex-col">
+                        <div className="p-6 border-b border-slate-800 cursor-pointer" onClick={onExit}>
+                            <h1 className="text-2xl font-bold flex items-center"><LucideIcon name="chevron-left" className="mr-2"/> TOHE OS</h1>
+                        </div>
+                        <nav className="flex-1 p-4 space-y-2">
+                            <button onClick={()=>setActiveModule('dashboard')} className="flex items-center w-full px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300"><LucideIcon name="layout-dashboard" className="mr-3"/> Dashboard</button>
+                            <button onClick={()=>setActiveModule('hr')} className="flex items-center w-full px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300"><LucideIcon name="users" className="mr-3"/> RRHH</button>
+                            <button onClick={()=>setActiveModule('logistics')} className="flex items-center w-full px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300"><LucideIcon name="package" className="mr-3"/> Logística</button>
+                        </nav>
+                    </aside>
+                    <div className="flex-1 flex flex-col">
+                        <header className="bg-white h-16 border-b border-slate-200 flex justify-between items-center px-6">
+                            <span className="font-bold text-slate-900">TOHE Enterprise Demo</span>
+                            <div className="flex items-center space-x-4">
+                                <div className="text-slate-500 text-sm">Anthony Toledo (Admin)</div>
+                            </div>
+                        </header>
+                        <main className="flex-1 p-6 relative">
+                            {activeModule === 'dashboard' && <Dashboard />}
+                            {activeModule !== 'dashboard' && <div className="text-center mt-20 text-slate-400">Selecciona una acción para ver la magia... <br/> <button onClick={triggerNotif} className="mt-4 bg-blue-600 text-white px-4 py-2 rounded">Simular Acción</button></div>}
+                            
+                            {showNotif && (
+                                <div className="absolute bottom-6 right-6 bg-slate-800 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center animate-bounce-in">
+                                    <LucideIcon name="check-circle" className="text-green-400 mr-3" />
+                                    <div><h4 className="font-bold text-sm">Proceso Exitoso</h4><p className="text-xs text-slate-300">Datos actualizados en tiempo real.</p></div>
+                                </div>
+                            )}
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==========================================
+        // 3. MENU PRINCIPAL
+        // ==========================================
+        
+        const App = () => {
+            const [view, setView] = useState('home');
+
+            if (view === 'pitch') return <SalesDeck onExit={() => setView('home')} />;
+            if (view === 'demo') return <DemoApp onExit={() => setView('home')} />;
+
+            return (
+                <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+                    <div className="max-w-4xl w-full bg-slate-800 rounded-2xl p-12 shadow-2xl text-center">
+                        <div className="inline-block p-4 rounded-2xl bg-gradient-to-tr from-blue-500 to-green-400 mb-6">
+                            <span className="text-4xl font-extrabold text-white">TH</span>
+                        </div>
+                        <h1 className="text-4xl font-bold text-white mb-2">TOHE Sales Suite</h1>
+                        <p className="text-slate-400 mb-12">Selecciona el modo de visualización</p>
+                        
+                        <div className="grid md:grid-cols-2 gap-6">
+                            <button onClick={() => setView('pitch')} className="bg-white p-8 rounded-xl hover:scale-105 transition text-left group">
+                                <div className="text-blue-600 mb-4"><LucideIcon name="play" size={32}/></div>
+                                <h2 className="text-2xl font-bold text-slate-900">Presentación</h2>
+                                <p className="text-slate-500 mt-2">Diapositivas de venta</p>
+                            </button>
+                             <button onClick={() => setView('demo')} className="bg-white p-8 rounded-xl hover:scale-105 transition text-left group">
+                                <div className="text-green-600 mb-4"><LucideIcon name="layout-dashboard" size={32}/></div>
+                                <h2 className="text-2xl font-bold text-slate-900">Demo Software</h2>
+                                <p className="text-slate-500 mt-2">Simulador interactivo</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
